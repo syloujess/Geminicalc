@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechCalc Pro - Bureau d'Études Techniques Spéciales (HVAC, Sanitaire, Électricité)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 900: '#0a0f1c', 800: '#111827', 700: '#1e293b' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        /* Hide number input arrows for cleaner UI */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-navy-800 border-b border-slate-200 dark:border-slate-700/80 sticky top-0 z-40 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                        TechCalc <span class="text-cyan-500">Pro</span>
+                        <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">BE Techniques Spéciales</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Dimensionnement Résidentiel, Tertiaire &amp; Industriel • Normes NBN / EN / RGIE</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="copySummary()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Copier le récapitulatif">
+                    <svg class="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                    <span class="hidden md:inline">Copier</span>
+                </button>
+                <button onclick="window.print()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Imprimer la note de calcul">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span class="hidden md:inline">Imprimer</span>
+                </button>
+                <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Changer de thème">
+                    <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 Main Tabs Navigation -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200/70 dark:border-slate-700/50">
+            <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto py-2" aria-label="Onglets principaux">
+                <button onclick="switchTab('chauffage')" id="tab-btn-chauffage" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+                    1. Chauffage
+                </button>
+                <button onclick="switchTab('sanitaire')" id="tab-btn-sanitaire" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                    2. Sanitaire
+                </button>
+                <button onclick="switchTab('ventilation')" id="tab-btn-ventilation" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    3. Ventilation
+                </button>
+                <button onclick="switchTab('electricite')" id="tab-btn-electricite" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    4. Électricité
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- ONGLET 1 : CHAUFFAGE                                                  -->
+        <!-- ===================================================================== -->
+        <section id="tab-chauffage" class="tab-content space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Dimensionnement Hydraulique — Chauffage</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Équation de Darcy-Weisbach &amp; Colebrook-White • Propriétés de l'eau selon régime de température</p>
+                </div>
+                <button onclick="resetChauffage()" class="no-print self-start sm:self-auto flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Réinitialiser
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Paramètres & Entrées -->
+                <div class="lg:col-span-5 space-y-5 bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                    <!-- Mode de calcul -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Mode de calcul</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setChauffageMode('direct')" id="ch-mode-direct" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400">
+                                Calculer Diamètre
+                            </button>
+                            <button onclick="setChauffageMode('inverse')" id="ch-mode-inverse" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                Calcul Inversé (Ø fixé)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Type de tuyauterie & Régime -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Type de tuyauterie</label>
+                            <select id="ch-pipe-type" onchange="onChauffagePipeChange()" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="acier">Acier noir (EN 10255)</option>
+                                <option value="cuivre">Cuivre (EN 1057)</option>
+                                <option value="multicouche">Multicouche PEX-Al-PEX</option>
+                                <option value="per">PER / PEX</option>
+                                <option value="inox">Inox Pressfit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Régime d'eau (°C)</label>
+                            <select id="ch-regime" onchange="onChauffageRegimeChange()" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="80/60">80 / 60 °C (ΔT 20K)</option>
+                                <option value="70/50" selected>70 / 50 °C (ΔT 20K)</option>
+                                <option value="45/35">45 / 35 °C (ΔT 10K)</option>
+                                <option value="35/28">35 / 28 °C (ΔT 7K - Sol)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Champs bidirectionnels -->
+                    <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Puissance P (kW)</label>
+                                <input type="number" id="ch-power" step="0.1" min="0.1" value="25" oninput="calcChauffage('power')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Delta T (K)</label>
+                                <input type="number" id="ch-dt" step="1" min="1" max="50" value="20" oninput="calcChauffage('dt')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Débit (m³/h)</label>
+                                <input type="number" id="ch-flow-m3h" step="0.01" min="0.01" oninput="calcChauffage('flow_m3h')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Débit (l/s)</label>
+                                <input type="number" id="ch-flow-ls" step="0.01" min="0.001" oninput="calcChauffage('flow_ls')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Critère de dimensionnement / Calcul inversé -->
+                        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Vitesse cible/max (m/s)</label>
+                                <input type="number" id="ch-vel" step="0.05" min="0.1" max="5" value="0.8" oninput="calcChauffage('vel')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Perte de charge max (Pa/m)</label>
+                                <input type="number" id="ch-jmax" step="10" min="10" max="1000" value="150" oninput="calcChauffage('jmax')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Sélecteur de diamètre pour mode inversé -->
+                        <div id="ch-inverse-diam-box" class="hidden pt-2">
+                            <label class="block text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1">Diamètre commercial imposé</label>
+                            <select id="ch-diam-select" onchange="calcChauffage('diam')" class="w-full rounded-xl bg-amber-500/10 border border-amber-500/40 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Résultats Chauffage -->
+                <div class="lg:col-span-7 space-y-5">
+                    <!-- Carte Résultat Principal -->
+                    <div class="bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Résultat Optimal</h3>
+                            <span id="ch-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Optimal</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Diamètre retenu</div>
+                                <div id="ch-res-diam" class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">--</div>
+                                <div id="ch-res-di" class="text-[11px] text-slate-400">Di: -- mm</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Vitesse réelle</div>
+                                <div id="ch-res-vel" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">-- m/s</div>
+                                <div class="text-[11px] text-slate-400">Cible: 0.3 - 1.2 m/s</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Perte de charge</div>
+                                <div id="ch-res-j" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">-- Pa/m</div>
+                                <div id="ch-res-j-mm" class="text-[11px] text-slate-400">-- mmCE/m</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Puissance / Débit</div>
+                                <div id="ch-res-pow" class="text-lg font-bold text-amber-600 dark:text-amber-400 mt-0.5">-- kW</div>
+                                <div id="ch-res-flow" class="text-[11px] text-slate-400">-- m³/h</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tableau Comparatif -->
+                    <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden print-card">
+                        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Comparatif des diamètres commerciaux</h3>
+                            <span id="ch-fluid-info" class="text-xs text-slate-500 dark:text-slate-400">ρ = 983 kg/m³</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 dark:bg-navy-900/60 text-xs uppercase text-slate-500 dark:text-slate-400">
+                                    <tr>
+                                        <th class="px-4 py-3">Sélection</th>
+                                        <th class="px-4 py-3">Diamètre</th>
+                                        <th class="px-4 py-3">Di (mm)</th>
+                                        <th class="px-4 py-3">Vitesse (m/s)</th>
+                                        <th class="px-4 py-3">ΔP (Pa/m)</th>
+                                        <th class="px-4 py-3">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ch-table-body" class="divide-y divide-slate-200 dark:divide-slate-700/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Note normative -->
+                    <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-slate-700 dark:text-slate-300 flex gap-3">
+                        <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <span class="font-semibold text-blue-600 dark:text-blue-400">Note normative (EN 12828 / NBN) :</span>
+                            En chauffage, on vise généralement une perte de charge linéaire entre <strong>50 et 150 Pa/m</strong> (max 200 Pa/m) et une vitesse inférieure à <strong>1.0 - 1.2 m/s</strong> en zones habitées pour éviter les bruits d'écoulement.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ONGLET 2 : SANITAIRE                                                  -->
+        <!-- ===================================================================== -->
+        <section id="tab-sanitaire" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Dimensionnement Hydraulique — Sanitaire (EF / ECS)</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Calcul de débit par appareils (simultanéité) ou direct • Contrôle vitesse d'érosion &amp; stagnation</p>
+                </div>
+                <button onclick="resetSanitaire()" class="no-print self-start sm:self-auto flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Réinitialiser
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Entrées Sanitaire -->
+                <div class="lg:col-span-5 space-y-5 bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Mode de calcul</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setSanitaireMode('direct')" id="san-mode-direct" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400">
+                                Calculer Diamètre
+                            </button>
+                            <button onclick="setSanitaireMode('inverse')" id="san-mode-inverse" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                Calcul Inversé (Ø fixé)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Type de tuyauterie</label>
+                        <select id="san-pipe-type" onchange="onSanitairePipeChange()" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="multicouche">Multicouche PEX-Al-PEX</option>
+                            <option value="cuivre">Cuivre (EN 1057)</option>
+                            <option value="per">PER / PEX</option>
+                            <option value="galva">Acier Galvanisé (EN 10255)</option>
+                            <option value="ppr">PP-R (Polypropylène)</option>
+                            <option value="inox">Inox Pressfit</option>
+                        </select>
+                    </div>
+
+                    <!-- Débit avec sélecteur d'unité -->
+                    <div class="pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Débit probable</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="san-flow" step="0.05" min="0.01" value="0.65" oninput="calcSanitaire('flow')" class="flex-1 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <select id="san-flow-unit" onchange="calcSanitaire('unit')" class="w-28 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-2 py-2 text-sm font-medium focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="ls" selected>l/s</option>
+                                <option value="lmin">l/min</option>
+                                <option value="m3h">m³/h</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Calculateur rapide par appareils -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-900/70 border border-slate-200 dark:border-slate-700/60 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Calculateur rapide (Appareils)</span>
+                            <button onclick="applySanitaireAppareils()" class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline">Appliquer débit</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div>
+                                <label class="text-slate-500 block mb-0.5">WC (0.10 l/s)</label>
+                                <input type="number" id="app-wc" min="0" value="1" class="w-full rounded-lg bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 block mb-0.5">Lavabo (0.10)</label>
+                                <input type="number" id="app-lavabo" min="0" value="2" class="w-full rounded-lg bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 block mb-0.5">Douche (0.20)</label>
+                                <input type="number" id="app-douche" min="0" value="1" class="w-full rounded-lg bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 block mb-0.5">Évier (0.20)</label>
+                                <input type="number" id="app-evier" min="0" value="1" class="w-full rounded-lg bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 block mb-0.5">Baignoire (0.30)</label>
+                                <input type="number" id="app-bain" min="0" value="0" class="w-full rounded-lg bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center">
+                            </div>
+                            <div>
+                                <label class="text-slate-500 block mb-0.5">Lave-linge (0.20)</label>
+                                <input type="number" id="app-ll" min="0" value="1" class="w-full rounded-lg bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Vitesse max (m/s)</label>
+                            <input type="number" id="san-vel" step="0.1" min="0.2" max="4" value="1.5" oninput="calcSanitaire('vel')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Perte de charge max (Pa/m)</label>
+                            <input type="number" id="san-jmax" step="25" min="20" max="2000" value="300" oninput="calcSanitaire('jmax')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div id="san-inverse-diam-box" class="hidden pt-2">
+                        <label class="block text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1">Diamètre commercial imposé</label>
+                        <select id="san-diam-select" onchange="calcSanitaire('diam')" class="w-full rounded-xl bg-amber-500/10 border border-amber-500/40 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none"></select>
+                    </div>
+                </div>
+
+                <!-- Résultats Sanitaire -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Résultat Optimal</h3>
+                            <span id="san-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Optimal</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Diamètre retenu</div>
+                                <div id="san-res-diam" class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">--</div>
+                                <div id="san-res-di" class="text-[11px] text-slate-400">Di: -- mm</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Vitesse réelle</div>
+                                <div id="san-res-vel" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">-- m/s</div>
+                                <div class="text-[11px] text-slate-400">Norme: 0.5 - 2.0 m/s</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Perte de charge</div>
+                                <div id="san-res-j" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">-- Pa/m</div>
+                                <div id="san-res-mce" class="text-[11px] text-slate-400">-- mCE/m</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Débit équivalent</div>
+                                <div id="san-res-flow-ls" class="text-lg font-bold text-amber-600 dark:text-amber-400 mt-0.5">-- l/s</div>
+                                <div id="san-res-flow-m3h" class="text-[11px] text-slate-400">-- m³/h</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden print-card">
+                        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700/80">
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Comparatif des diamètres commerciaux</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 dark:bg-navy-900/60 text-xs uppercase text-slate-500 dark:text-slate-400">
+                                    <tr>
+                                        <th class="px-4 py-3">Sélection</th>
+                                        <th class="px-4 py-3">Diamètre</th>
+                                        <th class="px-4 py-3">Di (mm)</th>
+                                        <th class="px-4 py-3">Vitesse (m/s)</th>
+                                        <th class="px-4 py-3">ΔP (Pa/m)</th>
+                                        <th class="px-4 py-3">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="san-table-body" class="divide-y divide-slate-200 dark:divide-slate-700/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-slate-700 dark:text-slate-300 flex gap-3">
+                        <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <div>
+                            <span class="font-semibold text-amber-600 dark:text-amber-400">Alertes normatives (EN 806 / NBN) :</span>
+                            Vitesse &lt; <strong>0.5 m/s</strong> = risque de stagnation et d'entartrage. Vitesse &gt; <strong>2.0 m/s</strong> = risque de bruit acoustique et d'érosion prématurée des conduites.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ONGLET 3 : VENTILATION                                                -->
+        <!-- ===================================================================== -->
+        <section id="tab-ventilation" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Dimensionnement Aéraulique — Ventilation</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Gaines circulaires (Ø80 à Ø1600) &amp; rectangulaires • Équivalence de Huebscher • Air standard (ρ = 1.2 kg/m³)</p>
+                </div>
+                <button onclick="resetVentilation()" class="no-print self-start sm:self-auto flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Réinitialiser
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Entrées Ventilation -->
+                <div class="lg:col-span-5 space-y-5 bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setVentMode('direct')" id="vent-mode-direct" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400">
+                            Calculer Dimensions
+                        </button>
+                        <button onclick="setVentMode('inverse')" id="vent-mode-inverse" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
+                            Calcul Inversé (Gaine fixée)
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Forme de gaine</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setVentShape('circ')" id="vent-shape-circ" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-all bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-400">
+                                Circulaire (Ø)
+                            </button>
+                            <button onclick="setVentShape('rect')" id="vent-shape-rect" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                Rectangulaire (L × H)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Débit d'air (m³/h)</label>
+                            <input type="number" id="vent-flow-m3h" step="50" min="10" value="1500" oninput="calcVentilation('m3h')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Débit d'air (l/s)</label>
+                            <input type="number" id="vent-flow-ls" step="10" min="1" oninput="calcVentilation('ls')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Vitesse max (m/s)</label>
+                            <input type="number" id="vent-vel" step="0.5" min="0.5" max="20" value="5.0" oninput="calcVentilation('vel')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Perte de charge max (Pa/m)</label>
+                            <input type="number" id="vent-jmax" step="0.1" min="0.1" max="10" value="1.2" oninput="calcVentilation('jmax')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Options Rectangulaire -->
+                    <div id="vent-rect-options" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Dimension imposée</label>
+                                <select id="vent-rect-fixed-axis" onchange="calcVentilation('rect')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm outline-none">
+                                    <option value="H">Hauteur H (mm)</option>
+                                    <option value="L">Largeur L (mm)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Valeur imposée (mm)</label>
+                                <input type="number" id="vent-rect-fixed-val" step="50" min="100" max="2000" value="250" oninput="calcVentilation('rect')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none">
+                            </div>
+                        </div>
+                        <div id="vent-rect-inverse-other" class="hidden">
+                            <label class="block text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1">Autre dimension imposée (mm)</label>
+                            <input type="number" id="vent-rect-other-val" step="50" min="100" max="2500" value="400" oninput="calcVentilation('rect')" class="w-full rounded-xl bg-amber-500/10 border border-amber-500/40 px-3 py-2 text-sm font-semibold outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Option Circulaire Inversé -->
+                    <div id="vent-circ-inverse-box" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <label class="block text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1">Diamètre circulaire imposé (mm)</label>
+                        <select id="vent-diam-select" onchange="calcVentilation('diam')" class="w-full rounded-xl bg-amber-500/10 border border-amber-500/40 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none"></select>
+                    </div>
+                </div>
+
+                <!-- Résultats Ventilation -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dimensionnement Aéraulique</h3>
+                            <span id="vent-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Optimal</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Section retenue</div>
+                                <div id="vent-res-dim" class="text-lg font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">--</div>
+                                <div id="vent-res-deq" class="text-[11px] text-slate-400">Deq: -- mm</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Vitesse réelle</div>
+                                <div id="vent-res-vel" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">-- m/s</div>
+                                <div class="text-[11px] text-slate-400">Confort: 2 - 6 m/s</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Perte de charge</div>
+                                <div id="vent-res-j" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">-- Pa/m</div>
+                                <div class="text-[11px] text-slate-400">Cible: ≤ 1.2 Pa/m</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Équivalence</div>
+                                <div id="vent-res-equiv" class="text-base font-bold text-amber-600 dark:text-amber-400 mt-0.5">--</div>
+                                <div class="text-[11px] text-slate-400">Même ΔP (Huebscher)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden print-card">
+                        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700/80">
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Comparatif &amp; Correspondances</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 dark:bg-navy-900/60 text-xs uppercase text-slate-500 dark:text-slate-400">
+                                    <tr>
+                                        <th class="px-4 py-3">Sélection</th>
+                                        <th class="px-4 py-3">Dimension</th>
+                                        <th class="px-4 py-3">Vitesse (m/s)</th>
+                                        <th class="px-4 py-3">ΔP (Pa/m)</th>
+                                        <th class="px-4 py-3">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vent-table-body" class="divide-y divide-slate-200 dark:divide-slate-700/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ONGLET 4 : ÉLECTRICITÉ                                                -->
+        <!-- ===================================================================== -->
+        <section id="tab-electricite" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Calculs Électriques — Puissance, Intensité &amp; Protection</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Calculs 100% bidirectionnels (kW ↔ kVA ↔ A) • Réseaux 1x230V, 3x230V, 3x400V+N • RGIE</p>
+                </div>
+                <button onclick="resetElectricite()" class="no-print self-start sm:self-auto flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Réinitialiser
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Entrées Électricité -->
+                <div class="lg:col-span-5 space-y-5 bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Type de réseau / Tension</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setElecNetwork('1x230')" id="el-net-1x230" class="px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">1x230V (Mono)</button>
+                            <button onclick="setElecNetwork('3x230')" id="el-net-3x230" class="px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">3x230V (Tri)</button>
+                            <button onclick="setElecNetwork('3x400')" id="el-net-3x400" class="px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400">3x400V+N</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Puissance active P (kW)</label>
+                            <input type="number" id="el-kw" step="0.5" min="0" value="22" oninput="calcElectricite('kw')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-bold text-cyan-600 dark:text-cyan-400 focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Puissance apparente S (kVA)</label>
+                            <input type="number" id="el-kva" step="0.5" min="0" oninput="calcElectricite('kva')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Intensité / Courant I (A)</label>
+                            <input type="number" id="el-amp" step="0.5" min="0" oninput="calcElectricite('amp')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-bold text-amber-600 dark:text-amber-400 focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700/60">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Facteur de puissance cos(φ)</label>
+                            <input type="number" id="el-cosphi" step="0.05" min="0.1" max="1" value="0.85" oninput="calcElectricite('cosphi')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Rendement moteur η (%)</label>
+                            <input type="number" id="el-eta" step="1" min="10" max="100" value="100" oninput="calcElectricite('eta')" class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Résultats Électricité -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white dark:bg-navy-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm print-card">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Synthèse &amp; Protection (RGIE)</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200/70 dark:border-slate-700/50">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Puissance Réactive Q</div>
+                                <div id="el-res-kvar" class="text-xl font-bold text-slate-900 dark:text-white mt-1">-- kvar</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+                                <div class="text-xs text-cyan-700 dark:text-cyan-300 font-medium">Disjoncteur recommandé</div>
+                                <div id="el-res-breaker" class="text-xl font-bold text-cyan-600 dark:text-cyan-400 mt-1">-- A</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Calibre standard (In ≥ Ib)</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 col-span-2 sm:col-span-1">
+                                <div class="text-xs text-amber-700 dark:text-amber-300 font-medium">Section câble min. (Cu)</div>
+                                <div id="el-res-cable" class="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">-- mm²</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Indicatif RGIE (pose B2/C)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-slate-700 dark:text-slate-300 flex gap-3">
+                        <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <span class="font-semibold text-blue-600 dark:text-blue-400">Note RGIE :</span>
+                            La section de câble affichée est une valeur minimale indicative pour du cuivre (PVC/XLPE) sans facteur de correction sévère. Vérifiez toujours la chute de tension (ΔU ≤ 3% éclairage, 5% autres) et le courant de court-circuit pour les grandes longueurs.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT : BASES DE DONNÉES & MOTEUR DE CALCUL                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- 1. GESTION THÈME & ONGLETS ---
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent';
+            });
+            const activeBtn = document.getElementById('tab-btn-' + tabId);
+            activeBtn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30';
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white';
+            toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function copySummary() {
+            const text = `TechCalc Pro - Récapitulatif de calcul\n` +
+                `Chauffage: ${document.getElementById('ch-res-diam').textContent} | ${document.getElementById('ch-res-vel').textContent} | ${document.getElementById('ch-res-j').textContent} | ${document.getElementById('ch-res-pow').textContent}\n` +
+                `Sanitaire: ${document.getElementById('san-res-diam').textContent} | ${document.getElementById('san-res-vel').textContent} | ${document.getElementById('san-res-j').textContent} | ${document.getElementById('san-res-flow-ls').textContent}\n` +
+                `Ventilation: ${document.getElementById('vent-res-dim').textContent} | ${document.getElementById('vent-res-vel').textContent} | ${document.getElementById('vent-res-j').textContent}\n` +
+                `Électricité: P=${document.getElementById('el-kw').value}kW | S=${document.getElementById('el-kva').value}kVA | I=${document.getElementById('el-amp').value}A | Disj=${document.getElementById('el-res-breaker').textContent}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Récapitulatif copié dans le presse-papiers !');
+            } catch (e) {
+                showToast('Erreur lors de la copie', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // --- 2. MOTEUR PHYSIQUE (DARCY-WEISBACH & COLEBROOK-WHITE) ---
+        function colebrookWhite(Re, relRough) {
+            if (Re <= 0) return 0.02;
+            if (Re < 2300) return 64 / Re;
+            let f = 0.02;
+            for (let i = 0; i < 20; i++) {
+                const rhs = -2 * Math.log10(relRough / 3.7 + 2.51 / (Re * Math.sqrt(f)));
+                f = 1 / (rhs * rhs);
+            }
+            return f;
+        }
+
+        function calcHydraulics(Q_m3s, D_m, rho, nu, eps_m) {
+            const area = Math.PI * (D_m * D_m) / 4;
+            const v = Q_m3s / area;
+            const Re = (v * D_m) / nu;
+            const f = colebrookWhite(Re, eps_m / D_m);
+            const J = f * (1 / D_m) * (rho * v * v) / 2; // Pa/m
+            return { v, J, Re, f };
+        }
+
+        function solveFlowFromJ(J_target, D_m, rho, nu, eps_m) {
+            let low = 1e-7, high = 5.0;
+            for (let i = 0; i < 40; i++) {
+                const mid = (low + high) / 2;
+                const { J } = calcHydraulics(mid, D_m, rho, nu, eps_m);
+                if (J < J_target) low = mid;
+                else high = mid;
+            }
+            return (low + high) / 2;
+        }
+
+        // --- 3. BASES DE DONNÉES TUYAUTERIES ---
+        const PIPES = {
+            acier: {
+                eps: 0.045e-3,
+                sizes: [
+                    { name: 'DN10 (3/8")', di: 12.5 }, { name: 'DN15 (1/2")', di: 16.0 },
+                    { name: 'DN20 (3/4")', di: 21.6 }, { name: 'DN25 (1")', di: 27.2 },
+                    { name: 'DN32 (1"1/4)', di: 35.9 }, { name: 'DN40 (1"1/2)', di: 41.8 },
+                    { name: 'DN50 (2")', di: 53.0 }, { name: 'DN65 (2"1/2)', di: 68.8 },
+                    { name: 'DN80 (3")', di: 80.8 }, { name: 'DN100 (4")', di: 105.3 },
+                    { name: 'DN125 (5")', di: 130.0 }, { name: 'DN150 (6")', di: 155.4 },
+                    { name: 'DN200 (8")', di: 206.5 }
+                ]
+            },
+            cuivre: {
+                eps: 0.0015e-3,
+                sizes: [
+                    { name: 'Ø12x1', di: 10 }, { name: 'Ø15x1', di: 13 }, { name: 'Ø18x1', di: 16 },
+                    { name: 'Ø22x1', di: 20 }, { name: 'Ø28x1.5', di: 25 }, { name: 'Ø35x1.5', di: 32 },
+                    { name: 'Ø42x1.5', di: 39 }, { name: 'Ø54x2', di: 50 }, { name: 'Ø64x2', di: 60 },
+                    { name: 'Ø76.1x2', di: 72.1 }, { name: 'Ø88.9x2', di: 84.9 }, { name: 'Ø108x2.5', di: 103 }
+                ]
+            },
+            multicouche: {
+                eps: 0.007e-3,
+                sizes: [
+                    { name: 'Ø16x2', di: 12 }, { name: 'Ø20x2', di: 16 }, { name: 'Ø26x3', di: 20 },
+                    { name: 'Ø32x3', di: 26 }, { name: 'Ø40x3.5', di: 33 }, { name: 'Ø50x4', di: 42 },
+                    { name: 'Ø63x4.5', di: 54 }, { name: 'Ø75x5', di: 65 }, { name: 'Ø90x7', di: 76 },
+                    { name: 'Ø110x10', di: 90 }
+                ]
+            },
+            per: {
+                eps: 0.007e-3,
+                sizes: [
+                    { name: 'Ø12x1.1', di: 9.8 }, { name: 'Ø16x1.5', di: 13 }, { name: 'Ø20x1.9', di: 16.2 },
+                    { name: 'Ø25x2.3', di: 20.4 }, { name: 'Ø32x2.9', di: 26.2 }, { name: 'Ø40x3.7', di: 32.6 },
+                    { name: 'Ø50x4.6', di: 40.8 }, { name: 'Ø63x5.8', di: 51.4 }
+                ]
+            },
+            inox: {
+                eps: 0.015e-3,
+                sizes: [
+                    { name: 'Ø15x1', di: 13 }, { name: 'Ø18x1', di: 16 }, { name: 'Ø22x1.2', di: 19.6 },
+                    { name: 'Ø28x1.2', di: 25.6 }, { name: 'Ø35x1.5', di: 32 }, { name: 'Ø42x1.5', di: 39 },
+                    { name: 'Ø54x1.5', di: 51 }, { name: 'Ø76.1x2', di: 72.1 }, { name: 'Ø88.9x2', di: 84.9 },
+                    { name: 'Ø108x2', di: 104 }
+                ]
+            },
+            galva: {
+                eps: 0.15e-3,
+                sizes: [
+                    { name: 'DN15 (1/2")', di: 16.0 }, { name: 'DN20 (3/4")', di: 21.6 },
+                    { name: 'DN25 (1")', di: 27.2 }, { name: 'DN32 (1"1/4)', di: 35.9 },
+                    { name: 'DN40 (1"1/2)', di: 41.8 }, { name: 'DN50 (2")', di: 53.0 },
+                    { name: 'DN65 (2"1/2)', di: 68.8 }, { name: 'DN80 (3")', di: 80.8 },
+                    { name: 'DN100 (4")', di: 105.3 }, { name: 'DN125 (5")', di: 130.0 }
+                ]
+            },
+            ppr: {
+                eps: 0.007e-3,
+                sizes: [
+                    { name: 'Ø20x2.8', di: 14.4 }, { name: 'Ø25x3.5', di: 18.0 }, { name: 'Ø32x4.4', di: 23.2 },
+                    { name: 'Ø40x5.5', di: 29.0 }, { name: 'Ø50x6.9', di: 36.2 }, { name: 'Ø63x8.6', di: 45.8 },
+                    { name: 'Ø75x10.3', di: 54.4 }, { name: 'Ø90x12.3', di: 65.4 }, { name: 'Ø110x15.1', di: 79.8 }
+                ]
+            }
+        };
+
+        const WATER_PROPS = {
+            '80/60': { rho: 977.8, nu: 0.415e-6, cp: 4.19, dt: 20 },
+            '70/50': { rho: 983.2, nu: 0.475e-6, cp: 4.185, dt: 20 },
+            '45/35': { rho: 992.2, nu: 0.658e-6, cp: 4.18, dt: 10 },
+            '35/28': { rho: 995.0, nu: 0.780e-6, cp: 4.18, dt: 7 }
+        };
+
+        // --- 4. LOGIQUE ONGLET 1 : CHAUFFAGE ---
+        let chMode = 'direct';
+        function setChauffageMode(mode) {
+            chMode = mode;
+            const btnDir = document.getElementById('ch-mode-direct');
+            const btnInv = document.getElementById('ch-mode-inverse');
+            const invBox = document.getElementById('ch-inverse-diam-box');
+            if (mode === 'direct') {
+                btnDir.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400';
+                btnInv.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800';
+                invBox.classList.add('hidden');
+            } else {
+                btnInv.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-400';
+                btnDir.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800';
+                invBox.classList.remove('hidden');
+            }
+            calcChauffage('mode');
+        }
+
+        function onChauffagePipeChange() {
+            const type = document.getElementById('ch-pipe-type').value;
+            const sel = document.getElementById('ch-diam-select');
+            sel.innerHTML = PIPES[type].sizes.map((s, idx) => `<option value="${idx}">${s.name} (Di ${s.di} mm)</option>`).join('');
+            sel.value = Math.min(3, PIPES[type].sizes.length - 1);
+            calcChauffage('pipe');
+        }
+
+        function onChauffageRegimeChange() {
+            const reg = document.getElementById('ch-regime').value;
+            document.getElementById('ch-dt').value = WATER_PROPS[reg].dt;
+            calcChauffage('dt');
+        }
+
+        function calcChauffage(source) {
+            const type = document.getElementById('ch-pipe-type').value;
+            const pipeData = PIPES[type];
+            const reg = document.getElementById('ch-regime').value;
+            const water = WATER_PROPS[reg];
+            document.getElementById('ch-fluid-info').textContent = `ρ = ${water.rho} kg/m³ • ν = ${(water.nu*1e6).toFixed(2)}e-6 m²/s`;
+
+            let P = parseFloat(document.getElementById('ch-power').value) || 0;
+            let dt = parseFloat(document.getElementById('ch-dt').value) || 20;
+            let Q_m3h = parseFloat(document.getElementById('ch-flow-m3h').value) || 0;
+            let Q_ls = parseFloat(document.getElementById('ch-flow-ls').value) || 0;
+            const vMax = parseFloat(document.getElementById('ch-vel').value) || 0.8;
+            const jMax = parseFloat(document.getElementById('ch-jmax').value) || 150;
+
+            const factor = (water.rho * water.cp) / 3600; // kW per (m3/h * K)
+
+            if (chMode === 'direct') {
+                if (source === 'power' || source === 'dt' || source === 'init' || source === 'mode' || source === 'pipe' || source === 'vel' || source === 'jmax') {
+                    Q_m3h = P / (factor * dt);
+                    Q_ls = Q_m3h / 3.6;
+                    document.getElementById('ch-flow-m3h').value = Q_m3h.toFixed(3);
+                    document.getElementById('ch-flow-ls').value = Q_ls.toFixed(3);
+                } else if (source === 'flow_m3h') {
+                    Q_ls = Q_m3h / 3.6;
+                    P = Q_m3h * factor * dt;
+                    document.getElementById('ch-flow-ls').value = Q_ls.toFixed(3);
+                    document.getElementById('ch-power').value = P.toFixed(2);
+                } else if (source === 'flow_ls') {
+                    Q_m3h = Q_ls * 3.6;
+                    P = Q_m3h * factor * dt;
+                    document.getElementById('ch-flow-m3h').value = Q_m3h.toFixed(3);
+                    document.getElementById('ch-power').value = P.toFixed(2);
+                }
+            } else {
+                // Mode inversé : diamètre imposé
+                const idx = parseInt(document.getElementById('ch-diam-select').value) || 0;
+                const D_m = pipeData.sizes[idx].di / 1000;
+                const Q_from_v = vMax * Math.PI * D_m * D_m / 4;
+                const Q_from_j = solveFlowFromJ(jMax, D_m, water.rho, water.nu, pipeData.eps);
+                const Q_m3s = Math.min(Q_from_v, Q_from_j);
+                Q_m3h = Q_m3s * 3600;
+                Q_ls = Q_m3s * 1000;
+                P = Q_m3h * factor * dt;
+                document.getElementById('ch-flow-m3h').value = Q_m3h.toFixed(3);
+                document.getElementById('ch-flow-ls').value = Q_ls.toFixed(3);
+                document.getElementById('ch-power').value = P.toFixed(2);
+            }
+
+            const Q_m3s = Q_m3h / 3600;
+            let optIdx = pipeData.sizes.length - 1;
+            if (chMode === 'direct') {
+                for (let i = 0; i < pipeData.sizes.length; i++) {
+                    const res = calcHydraulics(Q_m3s, pipeData.sizes[i].di / 1000, water.rho, water.nu, pipeData.eps);
+                    if (res.v <= vMax && res.J <= jMax) {
+                        optIdx = i;
+                        break;
+                    }
+                }
+            } else {
+                optIdx = parseInt(document.getElementById('ch-diam-select').value) || 0;
+            }
+
+            const optSize = pipeData.sizes[optIdx];
+            const optRes = calcHydraulics(Q_m3s, optSize.di / 1000, water.rho, water.nu, pipeData.eps);
+
+            document.getElementById('ch-res-diam').textContent = optSize.name;
+            document.getElementById('ch-res-di').textContent = `Di: ${optSize.di} mm`;
+            document.getElementById('ch-res-vel').textContent = `${optRes.v.toFixed(2)} m/s`;
+            document.getElementById('ch-res-j').textContent = `${Math.round(optRes.J)} Pa/m`;
+            document.getElementById('ch-res-j-mm').textContent = `${(optRes.J / 9.81).toFixed(1)} mmCE/m`;
+            document.getElementById('ch-res-pow').textContent = `${P.toFixed(1)} kW`;
+            document.getElementById('ch-res-flow').textContent = `${Q_m3h.toFixed(2)} m³/h`;
+
+            const badge = document.getElementById('ch-status-badge');
+            if (optRes.v <= 1.0 && optRes.J <= 150) {
+                badge.textContent = 'Optimal';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+            } else if (optRes.v <= 1.5 && optRes.J <= 250) {
+                badge.textContent = 'Limite acceptable';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+            } else {
+                badge.textContent = 'Hors norme / Bruit';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30';
+            }
+
+            // Tableau comparatif (inférieur, optimal, supérieur)
+            const indices = [optIdx - 1, optIdx, optIdx + 1].filter(i => i >= 0 && i < pipeData.sizes.length);
+            const tbody = document.getElementById('ch-table-body');
+            tbody.innerHTML = indices.map(i => {
+                const s = pipeData.sizes[i];
+                const r = calcHydraulics(Q_m3s, s.di / 1000, water.rho, water.nu, pipeData.eps);
+                const isOpt = i === optIdx;
+                let st = '<span class="text-emerald-500 font-semibold">Optimal</span>';
+                if (r.v > 1.5 || r.J > 250) st = '<span class="text-rose-500 font-semibold">Hors norme</span>';
+                else if (r.v > vMax || r.J > jMax) st = '<span class="text-amber-500 font-semibold">Limite</span>';
+                return `<tr class="${isOpt ? 'bg-cyan-500/5 font-semibold' : ''}">
+                    <td class="px-4 py-3">${isOpt ? '<span class="text-cyan-500">★ Retenu</span>' : (i < optIdx ? 'Inférieur' : 'Supérieur')}</td>
+                    <td class="px-4 py-3">${s.name}</td>
+                    <td class="px-4 py-3">${s.di}</td>
+                    <td class="px-4 py-3">${r.v.toFixed(2)}</td>
+                    <td class="px-4 py-3">${Math.round(r.J)}</td>
+                    <td class="px-4 py-3">${st}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function resetChauffage() {
+            document.getElementById('ch-power').value = 25;
+            document.getElementById('ch-regime').value = '70/50';
+            document.getElementById('ch-dt').value = 20;
+            document.getElementById('ch-vel').value = 0.8;
+            document.getElementById('ch-jmax').value = 150;
+            setChauffageMode('direct');
+        }
+
+        // --- 5. LOGIQUE ONGLET 2 : SANITAIRE ---
+        let sanMode = 'direct';
+        function setSanitaireMode(mode) {
+            sanMode = mode;
+            const btnDir = document.getElementById('san-mode-direct');
+            const btnInv = document.getElementById('san-mode-inverse');
+            const invBox = document.getElementById('san-inverse-diam-box');
+            if (mode === 'direct') {
+                btnDir.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400';
+                btnInv.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800';
+                invBox.classList.add('hidden');
+            } else {
+                btnInv.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-400';
+                btnDir.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800';
+                invBox.classList.remove('hidden');
+            }
+            calcSanitaire('mode');
+        }
+
+        function onSanitairePipeChange() {
+            const type = document.getElementById('san-pipe-type').value;
+            const sel = document.getElementById('san-diam-select');
+            sel.innerHTML = PIPES[type].sizes.map((s, idx) => `<option value="${idx}">${s.name} (Di ${s.di} mm)</option>`).join('');
+            sel.value = Math.min(2, PIPES[type].sizes.length - 1);
+            calcSanitaire('pipe');
+        }
+
+        function applySanitaireAppareils() {
+            const wc = parseInt(document.getElementById('app-wc').value) || 0;
+            const lav = parseInt(document.getElementById('app-lavabo').value) || 0;
+            const dch = parseInt(document.getElementById('app-douche').value) || 0;
+            const ev = parseInt(document.getElementById('app-evier').value) || 0;
+            const bn = parseInt(document.getElementById('app-bain').value) || 0;
+            const ll = parseInt(document.getElementById('app-ll').value) || 0;
+            const n = wc + lav + dch + ev + bn + ll;
+            const sumQ = wc * 0.10 + lav * 0.10 + dch * 0.20 + ev * 0.20 + bn * 0.30 + ll * 0.20;
+            const k = n > 1 ? 0.8 / Math.sqrt(n - 1) : 1;
+            const qProb = sumQ * Math.min(1, k);
+            document.getElementById('san-flow-unit').value = 'ls';
+            document.getElementById('san-flow').value = qProb.toFixed(2);
+            calcSanitaire('flow');
+            showToast(`Débit probable calculé : ${qProb.toFixed(2)} l/s (${n} appareils)`);
+        }
+
+        function calcSanitaire(source) {
+            const type = document.getElementById('san-pipe-type').value;
+            const pipeData = PIPES[type];
+            const rho = 998.2, nu = 1.004e-6; // Eau froide 20°C
+            const unit = document.getElementById('san-flow-unit').value;
+            const vMax = parseFloat(document.getElementById('san-vel').value) || 1.5;
+            const jMax = parseFloat(document.getElementById('san-jmax').value) || 300;
+
+            let Q_ls = 0;
+            if (sanMode === 'direct') {
+                const rawFlow = parseFloat(document.getElementById('san-flow').value) || 0;
+                if (unit === 'ls') Q_ls = rawFlow;
+                else if (unit === 'lmin') Q_ls = rawFlow / 60;
+                else Q_ls = rawFlow / 3.6;
+            } else {
+                const idx = parseInt(document.getElementById('san-diam-select').value) || 0;
+                const D_m = pipeData.sizes[idx].di / 1000;
+                const Q_from_v = vMax * Math.PI * D_m * D_m / 4;
+                const Q_from_j = solveFlowFromJ(jMax, D_m, rho, nu, pipeData.eps);
+                const Q_m3s = Math.min(Q_from_v, Q_from_j);
+                Q_ls = Q_m3s * 1000;
+                const disp = unit === 'ls' ? Q_ls : (unit === 'lmin' ? Q_ls * 60 : Q_ls * 3.6);
+                document.getElementById('san-flow').value = disp.toFixed(2);
+            }
+
+            const Q_m3s = Q_ls / 1000;
+            let optIdx = pipeData.sizes.length - 1;
+            if (sanMode === 'direct') {
+                for (let i = 0; i < pipeData.sizes.length; i++) {
+                    const res = calcHydraulics(Q_m3s, pipeData.sizes[i].di / 1000, rho, nu, pipeData.eps);
+                    if (res.v <= vMax && res.J <= jMax) {
+                        optIdx = i;
+                        break;
+                    }
+                }
+            } else {
+                optIdx = parseInt(document.getElementById('san-diam-select').value) || 0;
+            }
+
+            const optSize = pipeData.sizes[optIdx];
+            const optRes = calcHydraulics(Q_m3s, optSize.di / 1000, rho, nu, pipeData.eps);
+
+            document.getElementById('san-res-diam').textContent = optSize.name;
+            document.getElementById('san-res-di').textContent = `Di: ${optSize.di} mm`;
+            document.getElementById('san-res-vel').textContent = `${optRes.v.toFixed(2)} m/s`;
+            document.getElementById('san-res-j').textContent = `${Math.round(optRes.J)} Pa/m`;
+            document.getElementById('san-res-mce').textContent = `${(optRes.J / 9810).toFixed(3)} mCE/m`;
+            document.getElementById('san-res-flow-ls').textContent = `${Q_ls.toFixed(2)} l/s`;
+            document.getElementById('san-res-flow-m3h').textContent = `${(Q_ls * 3.6).toFixed(2)} m³/h`;
+
+            const badge = document.getElementById('san-status-badge');
+            if (optRes.v >= 0.5 && optRes.v <= 2.0) {
+                badge.textContent = 'Optimal (0.5 - 2.0 m/s)';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+            } else if (optRes.v < 0.5) {
+                badge.textContent = 'Stagnation (< 0.5 m/s)';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+            } else {
+                badge.textContent = 'Bruit / Érosion (> 2.0 m/s)';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30';
+            }
+
+            const indices = [optIdx - 1, optIdx, optIdx + 1].filter(i => i >= 0 && i < pipeData.sizes.length);
+            document.getElementById('san-table-body').innerHTML = indices.map(i => {
+                const s = pipeData.sizes[i];
+                const r = calcHydraulics(Q_m3s, s.di / 1000, rho, nu, pipeData.eps);
+                const isOpt = i === optIdx;
+                let st = '<span class="text-emerald-500 font-semibold">Optimal</span>';
+                if (r.v > 2.0) st = '<span class="text-rose-500 font-semibold">Érosion/Bruit</span>';
+                else if (r.v < 0.5) st = '<span class="text-amber-500 font-semibold">Stagnation</span>';
+                return `<tr class="${isOpt ? 'bg-cyan-500/5 font-semibold' : ''}">
+                    <td class="px-4 py-3">${isOpt ? '<span class="text-cyan-500">★ Retenu</span>' : (i < optIdx ? 'Inférieur' : 'Supérieur')}</td>
+                    <td class="px-4 py-3">${s.name}</td>
+                    <td class="px-4 py-3">${s.di}</td>
+                    <td class="px-4 py-3">${r.v.toFixed(2)}</td>
+                    <td class="px-4 py-3">${Math.round(r.J)}</td>
+                    <td class="px-4 py-3">${st}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function resetSanitaire() {
+            document.getElementById('san-flow-unit').value = 'ls';
+            document.getElementById('san-flow').value = 0.65;
+            document.getElementById('san-vel').value = 1.5;
+            document.getElementById('san-jmax').value = 300;
+            setSanitaireMode('direct');
+        }
+
+        // --- 6. LOGIQUE ONGLET 3 : VENTILATION ---
+        const VENT_DIAMS = [80, 100, 125, 160, 200, 250, 315, 355, 400, 450, 500, 560, 630, 710, 800, 900, 1000, 1120, 1250, 1400, 1600];
+        let ventMode = 'direct';
+        let ventShape = 'circ';
+
+        function setVentMode(mode) {
+            ventMode = mode;
+            const btnDir = document.getElementById('vent-mode-direct');
+            const btnInv = document.getElementById('vent-mode-inverse');
+            if (mode === 'direct') {
+                btnDir.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400';
+                btnInv.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';
+            } else {
+                btnInv.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-400';
+                btnDir.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';
+            }
+            updateVentVisibility();
+            calcVentilation('mode');
+        }
+
+        function setVentShape(shape) {
+            ventShape = shape;
+            const btnC = document.getElementById('vent-shape-circ');
+            const btnR = document.getElementById('vent-shape-rect');
+            if (shape === 'circ') {
+                btnC.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-all bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-400';
+                btnR.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';
+            } else {
+                btnR.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-all bg-blue-500/15 border-blue-500 text-blue-600 dark:text-blue-400';
+                btnC.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';
+            }
+            updateVentVisibility();
+            calcVentilation('shape');
+        }
+
+        function updateVentVisibility() {
+            document.getElementById('vent-rect-options').classList.toggle('hidden', ventShape !== 'rect');
+            document.getElementById('vent-rect-inverse-other').classList.toggle('hidden', !(ventShape === 'rect' && ventMode === 'inverse'));
+            document.getElementById('vent-circ-inverse-box').classList.toggle('hidden', !(ventShape === 'circ' && ventMode === 'inverse'));
+        }
+
+        function huebscher(a_mm, b_mm) {
+            return 1.30 * Math.pow(a_mm * b_mm, 0.625) / Math.pow(a_mm + b_mm, 0.25);
+        }
+
+        function calcVentilation(source) {
+            const rho = 1.2, nu = 1.5e-5, eps = 0.15e-3;
+            let Q_m3h = parseFloat(document.getElementById('vent-flow-m3h').value) || 0;
+            let Q_ls = parseFloat(document.getElementById('vent-flow-ls').value) || 0;
+            const vMax = parseFloat(document.getElementById('vent-vel').value) || 5.0;
+            const jMax = parseFloat(document.getElementById('vent-jmax').value) || 1.2;
+
+            if (ventMode === 'direct') {
+                if (source === 'ls') {
+                    Q_m3h = Q_ls * 3.6;
+                    document.getElementById('vent-flow-m3h').value = Math.round(Q_m3h);
+                } else {
+                    Q_ls = Q_m3h / 3.6;
+                    document.getElementById('vent-flow-ls').value = Math.round(Q_ls);
+                }
+            } else {
+                // Calcul inversé
+                let D_m = 0.25;
+                if (ventShape === 'circ') {
+                    D_m = (parseInt(document.getElementById('vent-diam-select').value) || 250) / 1000;
+                } else {
+                    const a = parseFloat(document.getElementById('vent-rect-fixed-val').value) || 250;
+                    const b = parseFloat(document.getElementById('vent-rect-other-val').value) || 400;
+                    D_m = huebscher(a, b) / 1000;
+                }
+                const area = ventShape === 'circ' ? Math.PI * D_m * D_m / 4 : ((parseFloat(document.getElementById('vent-rect-fixed-val').value) || 250) * (parseFloat(document.getElementById('vent-rect-other-val').value) || 400)) / 1e6;
+                const Q_from_v = vMax * area;
+                const Q_from_j = solveFlowFromJ(jMax, D_m, rho, nu, eps);
+                const Q_m3s = Math.min(Q_from_v, Q_from_j);
+                Q_m3h = Q_m3s * 3600;
+                Q_ls = Q_m3s * 1000;
+                document.getElementById('vent-flow-m3h').value = Math.round(Q_m3h);
+                document.getElementById('vent-flow-ls').value = Math.round(Q_ls);
+            }
+
+            const Q_m3s = Q_m3h / 3600;
+            const tbody = document.getElementById('vent-table-body');
+
+            if (ventShape === 'circ') {
+                let optIdx = VENT_DIAMS.length - 1;
+                if (ventMode === 'direct') {
+                    for (let i = 0; i < VENT_DIAMS.length; i++) {
+                        const r = calcHydraulics(Q_m3s, VENT_DIAMS[i] / 1000, rho, nu, eps);
+                        if (r.v <= vMax && r.J <= jMax) { optIdx = i; break; }
+                    }
+                } else {
+                    const dVal = parseInt(document.getElementById('vent-diam-select').value) || 250;
+                    optIdx = VENT_DIAMS.indexOf(dVal);
+                    if (optIdx === -1) optIdx = 0;
+                }
+                const dOpt = VENT_DIAMS[optIdx];
+                const rOpt = calcHydraulics(Q_m3s, dOpt / 1000, rho, nu, eps);
+
+                // Correspondance rectangulaire approximative (ratio ~ 1.5:1)
+                const hRect = Math.round((dOpt * 0.75) / 50) * 50 || 100;
+                let lRect = hRect;
+                while (huebscher(hRect, lRect) < dOpt && lRect < 3000) lRect += 50;
+
+                document.getElementById('vent-res-dim').textContent = `Ø ${dOpt} mm`;
+                document.getElementById('vent-res-deq').textContent = `Section: ${(Math.PI * dOpt * dOpt / 4e6).toFixed(3)} m²`;
+                document.getElementById('vent-res-vel').textContent = `${rOpt.v.toFixed(2)} m/s`;
+                document.getElementById('vent-res-j').textContent = `${rOpt.J.toFixed(2)} Pa/m`;
+                document.getElementById('vent-res-equiv').textContent = `${lRect} × ${hRect} mm`;
+
+                const indices = [optIdx - 1, optIdx, optIdx + 1].filter(i => i >= 0 && i < VENT_DIAMS.length);
+                tbody.innerHTML = indices.map(i => {
+                    const d = VENT_DIAMS[i];
+                    const r = calcHydraulics(Q_m3s, d / 1000, rho, nu, eps);
+                    const isOpt = i === optIdx;
+                    return `<tr class="${isOpt ? 'bg-cyan-500/5 font-semibold' : ''}">
+                        <td class="px-4 py-3">${isOpt ? '<span class="text-cyan-500">★ Retenu</span>' : (i < optIdx ? 'Inférieur' : 'Supérieur')}</td>
+                        <td class="px-4 py-3">Ø ${d} mm</td>
+                        <td class="px-4 py-3">${r.v.toFixed(2)}</td>
+                        <td class="px-4 py-3">${r.J.toFixed(2)}</td>
+                        <td class="px-4 py-3">${r.v <= vMax && r.J <= jMax ? '<span class="text-emerald-500">Optimal</span>' : '<span class="text-amber-500">Limite</span>'}</td>
+                    </tr>`;
+                }).join('');
+            } else {
+                // Rectangulaire
+                const fixedVal = parseFloat(document.getElementById('vent-rect-fixed-val').value) || 250;
+                const fixedAxis = document.getElementById('vent-rect-fixed-axis').value;
+                let otherVal = parseFloat(document.getElementById('vent-rect-other-val').value) || 400;
+
+                if (ventMode === 'direct') {
+                    otherVal = 100;
+                    while (otherVal <= 3000) {
+                        const deq = huebscher(fixedVal, otherVal);
+                        const area = (fixedVal * otherVal) / 1e6;
+                        const v = Q_m3s / area;
+                        const r = calcHydraulics(Q_m3s, deq / 1000, rho, nu, eps);
+                        if (v <= vMax && r.J <= jMax) break;
+                        otherVal += 50;
+                    }
+                }
+
+                const L = fixedAxis === 'H' ? otherVal : fixedVal;
+                const H = fixedAxis === 'H' ? fixedVal : otherVal;
+                const deq = huebscher(L, H);
+                const area = (L * H) / 1e6;
+                const vReal = Q_m3s / area;
+                const rReal = calcHydraulics(Q_m3s, deq / 1000, rho, nu, eps);
+
+                // Diamètre circulaire commercial le plus proche
+                const circEquiv = VENT_DIAMS.find(d => d >= deq) || VENT_DIAMS[VENT_DIAMS.length - 1];
+
+                document.getElementById('vent-res-dim').textContent = `${L} × ${H} mm`;
+                document.getElementById('vent-res-deq').textContent = `Deq: ${Math.round(deq)} mm`;
+                document.getElementById('vent-res-vel').textContent = `${vReal.toFixed(2)} m/s`;
+                document.getElementById('vent-res-j').textContent = `${rReal.J.toFixed(2)} Pa/m`;
+                document.getElementById('vent-res-equiv').textContent = `Ø ${circEquiv} mm`;
+
+                tbody.innerHTML = [-50, 0, 50].map(delta => {
+                    const o = Math.max(100, otherVal + delta);
+                    const lC = fixedAxis === 'H' ? o : fixedVal;
+                    const hC = fixedAxis === 'H' ? fixedVal : o;
+                    const vC = Q_m3s / ((lC * hC) / 1e6);
+                    const rC = calcHydraulics(Q_m3s, huebscher(lC, hC) / 1000, rho, nu, eps);
+                    const isOpt = delta === 0;
+                    return `<tr class="${isOpt ? 'bg-cyan-500/5 font-semibold' : ''}">
+                        <td class="px-4 py-3">${isOpt ? '<span class="text-cyan-500">★ Retenu</span>' : (delta < 0 ? 'Inférieur' : 'Supérieur')}</td>
+                        <td class="px-4 py-3">${lC} × ${hC} mm</td>
+                        <td class="px-4 py-3">${vC.toFixed(2)}</td>
+                        <td class="px-4 py-3">${rC.J.toFixed(2)}</td>
+                        <td class="px-4 py-3">${vC <= vMax && rC.J <= jMax ? '<span class="text-emerald-500">Optimal</span>' : '<span class="text-amber-500">Limite</span>'}</td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        function resetVentilation() {
+            document.getElementById('vent-flow-m3h').value = 1500;
+            document.getElementById('vent-vel').value = 5.0;
+            document.getElementById('vent-jmax').value = 1.2;
+            setVentShape('circ');
+            setVentMode('direct');
+        }
+
+        // --- 7. LOGIQUE ONGLET 4 : ÉLECTRICITÉ ---
+        let elNetwork = '3x400';
+        const BREAKERS = [2, 4, 6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600];
+        const CABLES = [
+            { maxA: 16, sec: '1.5' }, { maxA: 20, sec: '2.5' }, { maxA: 25, sec: '4' },
+            { maxA: 32, sec: '6' }, { maxA: 45, sec: '10' }, { maxA: 63, sec: '16' },
+            { maxA: 80, sec: '25' }, { maxA: 100, sec: '35' }, { maxA: 125, sec: '50' },
+            { maxA: 160, sec: '70' }, { maxA: 200, sec: '95' }, { maxA: 250, sec: '120' },
+            { maxA: 315, sec: '150' }, { maxA: 400, sec: '185' }, { maxA: 500, sec: '240' }
+        ];
+
+        function setElecNetwork(net) {
+            elNetwork = net;
+            ['1x230', '3x230', '3x400'].forEach(n => {
+                const btn = document.getElementById('el-net-' + n);
+                if (n === net) btn.className = 'px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-cyan-500/15 border-cyan-500 text-cyan-600 dark:text-cyan-400';
+                else btn.className = 'px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';
+            });
+            calcElectricite('net');
+        }
+
+        function calcElectricite(source) {
+            const cosphi = Math.min(1, Math.max(0.1, parseFloat(document.getElementById('el-cosphi').value) || 0.85));
+            const eta = Math.min(100, Math.max(10, parseFloat(document.getElementById('el-eta').value) || 100)) / 100;
+            const U = elNetwork === '3x400' ? 400 : 230;
+            const kPhase = elNetwork === '1x230' ? 1 : Math.sqrt(3);
+
+            let P = parseFloat(document.getElementById('el-kw').value) || 0;
+            let S = parseFloat(document.getElementById('el-kva').value) || 0;
+            let I = parseFloat(document.getElementById('el-amp').value) || 0;
+
+            if (source === 'kw' || source === 'cosphi' || source === 'eta' || source === 'net' || source === 'init') {
+                S = P / (cosphi * eta);
+                I = (S * 1000) / (kPhase * U);
+                document.getElementById('el-kva').value = S.toFixed(2);
+                document.getElementById('el-amp').value = I.toFixed(2);
+            } else if (source === 'kva') {
+                P = S * cosphi * eta;
+                I = (S * 1000) / (kPhase * U);
+                document.getElementById('el-kw').value = P.toFixed(2);
+                document.getElementById('el-amp').value = I.toFixed(2);
+            } else if (source === 'amp') {
+                S = (I * kPhase * U) / 1000;
+                P = S * cosphi * eta;
+                document.getElementById('el-kva').value = S.toFixed(2);
+                document.getElementById('el-kw').value = P.toFixed(2);
+            }
+
+            const Q = Math.sqrt(Math.max(0, S * S - (P / eta) * (P / eta)));
+            document.getElementById('el-res-kvar').textContent = `${Q.toFixed(2)} kvar`;
+
+            const breaker = BREAKERS.find(b => b >= I) || '> 1600';
+            document.getElementById('el-res-breaker').textContent = `${breaker} A`;
+
+            const cable = CABLES.find(c => c.maxA >= I);
+            document.getElementById('el-res-cable').textContent = cable ? `${cable.sec} mm²` : '> 240 mm² (Jeu de barres)';
+        }
+
+        function resetElectricite() {
+            document.getElementById('el-kw').value = 22;
+            document.getElementById('el-cosphi').value = 0.85;
+            document.getElementById('el-eta').value = 100;
+            setElecNetwork('3x400');
+        }
+
+        // --- 8. INITIALISATION ---
+        window.onload = function () {
+            // Populate Ventilation circular dropdown
+            document.getElementById('vent-diam-select').innerHTML = VENT_DIAMS.map(d => `<option value="${d}" ${d === 250 ? 'selected' : ''}>Ø ${d} mm</option>`).join('');
+            onChauffagePipeChange();
+            onSanitairePipeChange();
+            calcVentilation('init');
+            calcElectricite('init');
+        };
+    </script>
+</body>
+</html>
